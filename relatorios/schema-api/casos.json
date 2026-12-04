@@ -1,0 +1,378 @@
+{
+  "funcionalidade": "Compras",
+  "url": "http://localhost:3000",
+  "swagger": "src/docs/swagger.json",
+  "dados_banco": "Produtos e Usuários",
+  "arquivo_dados": "README.md",
+  "variaveis": {
+    "emailCliente": "ana@teste.com",
+    "senhaCliente": "Senha@123"
+  },
+  "casos": [
+    {
+      "id": "PREP01",
+      "preparacao": true,
+      "titulo": "Login da Ana para obter token",
+      "operacao": "POST /auth/login",
+      "requisicao": {
+        "caminho": "/auth/login",
+        "corpo": {
+          "email": "{{emailCliente}}",
+          "password": "{{senhaCliente}}"
+        }
+      },
+      "capturar": {
+        "tokenCliente": "corpo.token"
+      }
+    },
+    {
+      "id": "CT01",
+      "operacao": "GET /health",
+      "status_esperado": "200",
+      "titulo": "API saudável",
+      "como_provocar": "Chamada simples ao healthcheck",
+      "requisicao": {
+        "caminho": "/health"
+      }
+    },
+    {
+      "id": "CT02",
+      "operacao": "GET /health",
+      "status_esperado": "503",
+      "titulo": "Dependência indisponível",
+      "executar": false,
+      "motivo": "Exigiria derrubar o banco de dados da API (alterar a aplicação); não há como provocar por requisição de forma controlada"
+    },
+    {
+      "id": "CT03",
+      "operacao": "POST /auth/register",
+      "status_esperado": "201",
+      "titulo": "Cadastro válido",
+      "como_provocar": "Dados válidos com e-mail único",
+      "requisicao": {
+        "caminho": "/auth/register",
+        "corpo": {
+          "name": "Carla Teste",
+          "email": "carla{{$timestamp}}@teste.com",
+          "password": "{{senhaCliente}}"
+        }
+      }
+    },
+    {
+      "id": "CT04",
+      "operacao": "POST /auth/register",
+      "status_esperado": "400",
+      "titulo": "E-mail inválido",
+      "como_provocar": "E-mail fora do formato",
+      "requisicao": {
+        "caminho": "/auth/register",
+        "corpo": {
+          "name": "Carla Teste",
+          "email": "email-invalido",
+          "password": "{{senhaCliente}}"
+        }
+      }
+    },
+    {
+      "id": "CT05",
+      "operacao": "POST /auth/register",
+      "status_esperado": "409",
+      "titulo": "E-mail já cadastrado",
+      "como_provocar": "E-mail de usuário existente no README",
+      "requisicao": {
+        "caminho": "/auth/register",
+        "corpo": {
+          "name": "Ana Souza",
+          "email": "{{emailCliente}}",
+          "password": "{{senhaCliente}}"
+        }
+      }
+    },
+    {
+      "id": "CT06",
+      "operacao": "POST /auth/login",
+      "status_esperado": "200",
+      "titulo": "Login válido",
+      "como_provocar": "Credenciais de usuário existente",
+      "requisicao": {
+        "caminho": "/auth/login",
+        "corpo": {
+          "email": "{{emailCliente}}",
+          "password": "{{senhaCliente}}"
+        }
+      }
+    },
+    {
+      "id": "CT07",
+      "operacao": "POST /auth/login",
+      "status_esperado": "400",
+      "titulo": "Login sem password",
+      "como_provocar": "Campo obrigatório ausente",
+      "requisicao": {
+        "caminho": "/auth/login",
+        "corpo": {
+          "email": "{{emailCliente}}"
+        }
+      }
+    },
+    {
+      "id": "CT08",
+      "operacao": "POST /auth/login",
+      "status_esperado": "401",
+      "titulo": "Senha incorreta",
+      "como_provocar": "Senha diferente da cadastrada",
+      "requisicao": {
+        "caminho": "/auth/login",
+        "corpo": {
+          "email": "{{emailCliente}}",
+          "password": "SenhaErrada@1"
+        }
+      }
+    },
+    {
+      "id": "CT09",
+      "operacao": "GET /products",
+      "status_esperado": "200",
+      "titulo": "Lista de produtos",
+      "como_provocar": "Token válido",
+      "requisicao": {
+        "caminho": "/products",
+        "headers": {
+          "Authorization": "Bearer {{tokenCliente}}"
+        }
+      }
+    },
+    {
+      "id": "CT10",
+      "operacao": "GET /products",
+      "status_esperado": "401",
+      "titulo": "Sem token",
+      "como_provocar": "Requisição sem Authorization",
+      "requisicao": {
+        "caminho": "/products"
+      }
+    },
+    {
+      "id": "CT11",
+      "operacao": "GET /products/{id}",
+      "status_esperado": "200",
+      "titulo": "Produto existente",
+      "como_provocar": "ID 1 existe no README",
+      "requisicao": {
+        "caminho": "/products/1",
+        "headers": {
+          "Authorization": "Bearer {{tokenCliente}}"
+        }
+      }
+    },
+    {
+      "id": "CT12",
+      "operacao": "GET /products/{id}",
+      "status_esperado": "400",
+      "titulo": "Id inválido",
+      "como_provocar": "Id não numérico",
+      "requisicao": {
+        "caminho": "/products/abc",
+        "headers": {
+          "Authorization": "Bearer {{tokenCliente}}"
+        }
+      }
+    },
+    {
+      "id": "CT13",
+      "operacao": "GET /products/{id}",
+      "status_esperado": "401",
+      "titulo": "Sem token",
+      "como_provocar": "Requisição sem Authorization",
+      "requisicao": {
+        "caminho": "/products/1"
+      }
+    },
+    {
+      "id": "CT14",
+      "operacao": "GET /products/{id}",
+      "status_esperado": "404",
+      "titulo": "Produto inexistente",
+      "como_provocar": "ID fora do intervalo existente",
+      "requisicao": {
+        "caminho": "/products/999999",
+        "headers": {
+          "Authorization": "Bearer {{tokenCliente}}"
+        }
+      }
+    },
+    {
+      "id": "CT15",
+      "operacao": "GET /purchases",
+      "status_esperado": "200",
+      "titulo": "Lista de compras da Ana",
+      "como_provocar": "Token válido",
+      "requisicao": {
+        "caminho": "/purchases",
+        "headers": {
+          "Authorization": "Bearer {{tokenCliente}}"
+        }
+      }
+    },
+    {
+      "id": "CT16",
+      "operacao": "GET /purchases",
+      "status_esperado": "401",
+      "titulo": "Sem token",
+      "como_provocar": "Requisição sem Authorization",
+      "requisicao": {
+        "caminho": "/purchases"
+      }
+    },
+    {
+      "id": "CT17",
+      "operacao": "POST /purchases",
+      "status_esperado": "201",
+      "titulo": "Compra válida",
+      "como_provocar": "Produtos 1 e 4 com estoque",
+      "requisicao": {
+        "caminho": "/purchases",
+        "headers": {
+          "Authorization": "Bearer {{tokenCliente}}"
+        },
+        "corpo": {
+          "items": [
+            {
+              "productId": 1,
+              "quantity": 2
+            },
+            {
+              "productId": 4,
+              "quantity": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "CT18",
+      "operacao": "POST /purchases",
+      "status_esperado": "400",
+      "titulo": "Lista de itens vazia",
+      "como_provocar": "items vazio viola minItems",
+      "requisicao": {
+        "caminho": "/purchases",
+        "headers": {
+          "Authorization": "Bearer {{tokenCliente}}"
+        },
+        "corpo": {
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "CT19",
+      "operacao": "POST /purchases",
+      "status_esperado": "401",
+      "titulo": "Sem token",
+      "como_provocar": "Requisição sem Authorization",
+      "requisicao": {
+        "caminho": "/purchases",
+        "corpo": {
+          "items": [
+            {
+              "productId": 1,
+              "quantity": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "CT20",
+      "operacao": "POST /purchases",
+      "status_esperado": "404",
+      "titulo": "Produto inexistente",
+      "como_provocar": "productId fora do intervalo existente",
+      "requisicao": {
+        "caminho": "/purchases",
+        "headers": {
+          "Authorization": "Bearer {{tokenCliente}}"
+        },
+        "corpo": {
+          "items": [
+            {
+              "productId": 999999,
+              "quantity": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "CT21",
+      "operacao": "POST /purchases",
+      "status_esperado": "409",
+      "titulo": "Estoque insuficiente",
+      "como_provocar": "Produto 10 (Detergente) tem estoque 0",
+      "requisicao": {
+        "caminho": "/purchases",
+        "headers": {
+          "Authorization": "Bearer {{tokenCliente}}"
+        },
+        "corpo": {
+          "items": [
+            {
+              "productId": 10,
+              "quantity": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "CT22",
+      "operacao": "GET /purchases/{id}",
+      "status_esperado": "200",
+      "titulo": "Compra da Ana",
+      "como_provocar": "Compra 1 pertence à Ana",
+      "requisicao": {
+        "caminho": "/purchases/1",
+        "headers": {
+          "Authorization": "Bearer {{tokenCliente}}"
+        }
+      }
+    },
+    {
+      "id": "CT23",
+      "operacao": "GET /purchases/{id}",
+      "status_esperado": "400",
+      "titulo": "Id inválido",
+      "como_provocar": "Id não numérico",
+      "requisicao": {
+        "caminho": "/purchases/abc",
+        "headers": {
+          "Authorization": "Bearer {{tokenCliente}}"
+        }
+      }
+    },
+    {
+      "id": "CT24",
+      "operacao": "GET /purchases/{id}",
+      "status_esperado": "401",
+      "titulo": "Sem token",
+      "como_provocar": "Requisição sem Authorization",
+      "requisicao": {
+        "caminho": "/purchases/1"
+      }
+    },
+    {
+      "id": "CT25",
+      "operacao": "GET /purchases/{id}",
+      "status_esperado": "404",
+      "titulo": "Compra de outro usuário",
+      "como_provocar": "Compra 3 pertence ao Bruno",
+      "requisicao": {
+        "caminho": "/purchases/3",
+        "headers": {
+          "Authorization": "Bearer {{tokenCliente}}"
+        }
+      }
+    }
+  ]
+}

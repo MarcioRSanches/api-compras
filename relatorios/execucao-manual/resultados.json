@@ -1,0 +1,285 @@
+[
+  {
+    "id": "T01",
+    "op": "GET /health",
+    "statusEsperado": 200,
+    "statusRecebido": 200,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": []
+  },
+  {
+    "id": "T02",
+    "op": "POST /auth/register",
+    "statusEsperado": 201,
+    "statusRecebido": 201,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": []
+  },
+  {
+    "id": "T03",
+    "op": "POST /auth/register",
+    "statusEsperado": 400,
+    "statusRecebido": 400,
+    "passou": true,
+    "erros": [],
+    "extra": [
+      "$.error.details[].field",
+      "$.error.details[].message"
+    ],
+    "missing": []
+  },
+  {
+    "id": "T04",
+    "op": "POST /auth/register",
+    "statusEsperado": 409,
+    "statusRecebido": 409,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": [
+      "$.error.details"
+    ]
+  },
+  {
+    "id": "T05",
+    "op": "POST /auth/login",
+    "statusEsperado": 200,
+    "statusRecebido": 200,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": []
+  },
+  {
+    "id": "T06",
+    "op": "POST /auth/login",
+    "statusEsperado": 400,
+    "statusRecebido": 400,
+    "passou": true,
+    "erros": [],
+    "extra": [
+      "$.error.details[].field",
+      "$.error.details[].message"
+    ],
+    "missing": []
+  },
+  {
+    "id": "T07",
+    "op": "POST /auth/login",
+    "statusEsperado": 401,
+    "statusRecebido": 401,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": [
+      "$.error.details"
+    ]
+  },
+  {
+    "id": "T08",
+    "op": "GET /products",
+    "statusEsperado": 200,
+    "statusRecebido": 200,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": []
+  },
+  {
+    "id": "T09",
+    "op": "GET /products",
+    "statusEsperado": 401,
+    "statusRecebido": 401,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": [
+      "$.error.details"
+    ]
+  },
+  {
+    "id": "T10",
+    "op": "GET /products/{id}",
+    "statusEsperado": 200,
+    "statusRecebido": 200,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": []
+  },
+  {
+    "id": "T11",
+    "op": "GET /products/{id}",
+    "statusEsperado": 400,
+    "statusRecebido": 400,
+    "passou": true,
+    "erros": [],
+    "extra": [
+      "$.error.details[].field",
+      "$.error.details[].message"
+    ],
+    "missing": []
+  },
+  {
+    "id": "T12",
+    "op": "GET /products/{id}",
+    "statusEsperado": 401,
+    "statusRecebido": 401,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": [
+      "$.error.details"
+    ]
+  },
+  {
+    "id": "T13",
+    "op": "GET /products/{id}",
+    "statusEsperado": 404,
+    "statusRecebido": 404,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": [
+      "$.error.details"
+    ]
+  },
+  {
+    "id": "T14",
+    "op": "POST /purchases",
+    "statusEsperado": 201,
+    "statusRecebido": 201,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": []
+  },
+  {
+    "id": "T15",
+    "op": "POST /purchases",
+    "statusEsperado": 400,
+    "statusRecebido": 400,
+    "passou": true,
+    "erros": [],
+    "extra": [
+      "$.error.details[].field",
+      "$.error.details[].message"
+    ],
+    "missing": []
+  },
+  {
+    "id": "T16",
+    "op": "POST /purchases",
+    "statusEsperado": 401,
+    "statusRecebido": 401,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": [
+      "$.error.details"
+    ]
+  },
+  {
+    "id": "T17",
+    "op": "POST /purchases",
+    "statusEsperado": 404,
+    "statusRecebido": 404,
+    "passou": true,
+    "erros": [],
+    "extra": [
+      "$.error.details[].field",
+      "$.error.details[].productId",
+      "$.error.details[].message"
+    ],
+    "missing": []
+  },
+  {
+    "id": "T18",
+    "op": "POST /purchases",
+    "statusEsperado": 409,
+    "statusRecebido": 409,
+    "passou": true,
+    "erros": [],
+    "extra": [
+      "$.error.details[].field",
+      "$.error.details[].productId",
+      "$.error.details[].requested",
+      "$.error.details[].available",
+      "$.error.details[].message"
+    ],
+    "missing": []
+  },
+  {
+    "id": "T19",
+    "op": "GET /purchases",
+    "statusEsperado": 200,
+    "statusRecebido": 200,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": []
+  },
+  {
+    "id": "T20",
+    "op": "GET /purchases",
+    "statusEsperado": 401,
+    "statusRecebido": 401,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": [
+      "$.error.details"
+    ]
+  },
+  {
+    "id": "T21",
+    "op": "GET /purchases/{id}",
+    "statusEsperado": 200,
+    "statusRecebido": 200,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": []
+  },
+  {
+    "id": "T22",
+    "op": "GET /purchases/{id}",
+    "statusEsperado": 400,
+    "statusRecebido": 400,
+    "passou": true,
+    "erros": [],
+    "extra": [
+      "$.error.details[].field",
+      "$.error.details[].message"
+    ],
+    "missing": []
+  },
+  {
+    "id": "T23",
+    "op": "GET /purchases/{id}",
+    "statusEsperado": 401,
+    "statusRecebido": 401,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": [
+      "$.error.details"
+    ]
+  },
+  {
+    "id": "T24",
+    "op": "GET /purchases/{id}",
+    "statusEsperado": 404,
+    "statusRecebido": 404,
+    "passou": true,
+    "erros": [],
+    "extra": [],
+    "missing": [
+      "$.error.details"
+    ]
+  }
+]

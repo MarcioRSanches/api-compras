@@ -1,0 +1,16 @@
+{
+  "spec": "test/**/*.test.js",
+  "require": ["test/helpers/setup.js"],
+  "timeout": 15000,
+  "reporter": "mochawesome",
+  "reporter-option": [
+    "reportDir=relatorios/mochawesome",
+    "reportFilename=relatorio-testes-api",
+    "reportTitle=Testes de API - Compras",
+    "reportPageTitle=Testes de API - Compras",
+    "html=true",
+    "json=true",
+    "overwrite=true",
+    "timestamp=false"
+  ]
+}

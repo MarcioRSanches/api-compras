@@ -1,0 +1,4 @@
+{
+  "valid": { "name": "Carla Teste", "emailPrefix": "carla", "emailDomain": "teste.com" },
+  "invalidEmail": { "name": "Carla Teste", "email": "email-invalido" }
+}

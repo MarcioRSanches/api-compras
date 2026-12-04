@@ -1,0 +1,42 @@
+{
+  "name": "compras-api",
+  "version": "1.0.0",
+  "description": "API REST de controle de compras com Express, JWT e banco de dados em memória",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "mocha",
+    "test:console": "mocha --reporter spec",
+    "test:auth": "mocha \"test/auth/**/*.test.js\"",
+    "test:health": "mocha \"test/health/**/*.test.js\"",
+    "test:products": "mocha \"test/products/**/*.test.js\"",
+    "test:purchases": "mocha \"test/purchases/**/*.test.js\""
+  },
+  "keywords": [
+    "api",
+    "rest",
+    "express",
+    "jwt",
+    "swagger"
+  ],
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "chai": "^4.5.0",
+    "dotenv": "^16.6.1",
+    "mocha": "^10.8.2",
+    "mochawesome": "^7.1.4"
+  }
+}

@@ -1,0 +1,1939 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conformidade de JSON Schema: Compras</title>
+<style>
+:root { --bg:#f5f6f8; --surface:#fff; --fg:#1b2230; --muted:#5d6779; --line:#dfe3ea; --accent:#2f5bd3; --accent-bg:#e8eefc; --code-bg:#eef1f6;
+  --pass:#1d7a4a; --pass-bg:#e3f4ea; --fail:#b4232c; --fail-bg:#fbe6e7; --warn:#8a5a00; --warn-bg:#fdf1d8; --na:#5d6779; --na-bg:#eceff3;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg:#11151c; --surface:#181d26; --fg:#e4e8ef; --muted:#98a2b3; --line:#2a313d; --accent:#7c9cf5; --accent-bg:#1e2740; --code-bg:#222935;
+  --pass:#6fd39b; --pass-bg:#163325; --fail:#f2868c; --fail-bg:#3a1a1d; --warn:#f0c060; --warn-bg:#3a2d10; --na:#a3acbb; --na-bg:#252b36; color-scheme:dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font-family:var(--sans); font-size:15px; line-height:1.55; }
+.wrap { max-width:1080px; margin:0 auto; padding:40px 16px 72px; display:grid; gap:36px; }
+h1,h2,h4 { margin:0; line-height:1.2; } h1 { font-size:30px; } h2 { font-size:21px; }
+p { margin:0; } .muted { color:var(--muted); }
+code { font-family:var(--mono); font-size:.88em; background:var(--code-bg); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere; }
+pre { margin:0; font-family:var(--mono); font-size:13px; line-height:1.5; background:var(--code-bg); border-radius:8px; padding:12px 14px; overflow:auto; max-height:420px; white-space:pre; }
+header { display:grid; gap:10px; }
+.eyebrow { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:600; }
+.meta { display:grid; grid-template-columns:max-content 1fr; gap:4px 14px; font-size:14px; } .meta dt { color:var(--muted); } .meta dd { margin:0; }
+section { display:grid; gap:14px; min-width:0; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+.kpi { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+.kpi b { display:block; font-size:28px; font-variant-numeric:tabular-nums; } .kpi span { font-size:13px; color:var(--muted); }
+.kpi.pass b { color:var(--pass); } .kpi.fail b { color:var(--fail); } .kpi.warn b { color:var(--warn); }
+.alerta { background:var(--warn-bg); color:var(--fg); border:1px solid var(--line); border-left:3px solid var(--warn); border-radius:8px; padding:10px 14px; font-size:14px; }
+.table-box { overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th,td { text-align:left; vertical-align:top; padding:9px 12px; border-bottom:1px solid var(--line); }
+th { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600; }
+tr:last-child td { border-bottom:0; } td.num { font-variant-numeric:tabular-nums; text-align:right; }
+.status,.tag { display:inline-block; font-size:12px; font-weight:600; padding:2px 9px; border-radius:999px; white-space:nowrap; }
+.pass { background:var(--pass-bg); color:var(--pass); } .fail { background:var(--fail-bg); color:var(--fail); }
+.warn { background:var(--warn-bg); color:var(--warn); } .na { background:var(--na-bg); color:var(--na); }
+.filtros { display:flex; flex-wrap:wrap; gap:6px; }
+.filtros button { font:inherit; font-size:13px; border:1px solid var(--line); background:var(--surface); color:var(--fg); padding:4px 12px; border-radius:999px; cursor:pointer; }
+.filtros button[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-bg); color:var(--accent); }
+.caso { background:var(--surface); border:1px solid var(--line); border-radius:10px; }
+.caso summary { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:12px 16px; cursor:pointer; }
+.caso summary .id { font-weight:600; min-width:44px; } .caso summary .st { color:var(--muted); font-size:14px; } .caso summary .status { margin-left:auto; }
+.caso .corpo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:4px 16px 16px; border-top:1px solid var(--line); padding-top:14px; }
+.caso .desc { grid-column:1/-1; font-size:14px; } .caso .desc span { color:var(--muted); }
+.bloco { display:grid; gap:8px; align-content:start; min-width:0; }
+.bloco h4 { font-size:14px; display:flex; align-items:center; gap:8px; } .bloco h4 small { font-weight:400; color:var(--muted); }
+.bloco h4 i { font-style:normal; width:22px; height:22px; border-radius:50%; background:var(--accent-bg); color:var(--accent); display:grid; place-items:center; font-size:12px; }
+.achados { margin:0; padding:0; list-style:none; display:grid; gap:6px; font-size:14px; }
+.ok { color:var(--pass); font-size:14px; }
+@media (max-width:760px) { .caso .corpo { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="eyebrow">Relatório de conformidade de JSON Schema</p>
+  <h1>API de Compras</h1>
+  <dl class="meta">
+    <dt>URL da API</dt><dd><code>http://localhost:3000</code></dd>
+    <dt>Swagger</dt><dd><code>src/docs/swagger.json</code> · OpenAPI 3.0.3 · API de Compras</dd>
+    <dt>Dados no banco</dt><dd>Produtos e Usuários</dd>
+    <dt>Dados de teste</dt><dd><code>README.md</code></dd>
+    <dt>Executado em</dt><dd>03/12/2026, 23:18:58</dd>
+  </dl>
+</header>
+<section>
+  <h2>Resumo</h2>
+  <div class="kpis">
+    <div class="kpi"><b>25</b><span>variações no Swagger</span></div>
+    <div class="kpi pass"><b>24</b><span>conforme</span></div>
+    <div class="kpi fail"><b>0</b><span>não conforme / erro</span></div>
+    <div class="kpi warn"><b>0</b><span>não verificado</span></div>
+    <div class="kpi"><b>1</b><span>não executado</span></div>
+  </div>
+  
+  <div class="table-box"><table><thead><tr><th>ID</th><th>Operação</th><th>Esperado</th><th>Recebido</th><th>Resultado</th><th>Erros</th><th>Avisos</th></tr></thead><tbody><tr data-res="conforme">
+      <td><a href="#CT01">CT01</a></td><td><code>GET /health</code></td>
+      <td>200</td><td>200</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="não executado">
+      <td><a href="#CT02">CT02</a></td><td><code>GET /health</code></td>
+      <td>503</td><td>-</td>
+      <td><span class="status na">não executado</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT03">CT03</a></td><td><code>POST /auth/register</code></td>
+      <td>201</td><td>201</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT04">CT04</a></td><td><code>POST /auth/register</code></td>
+      <td>400</td><td>400</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT05">CT05</a></td><td><code>POST /auth/register</code></td>
+      <td>409</td><td>409</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT06">CT06</a></td><td><code>POST /auth/login</code></td>
+      <td>200</td><td>200</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT07">CT07</a></td><td><code>POST /auth/login</code></td>
+      <td>400</td><td>400</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT08">CT08</a></td><td><code>POST /auth/login</code></td>
+      <td>401</td><td>401</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT09">CT09</a></td><td><code>GET /products</code></td>
+      <td>200</td><td>200</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT10">CT10</a></td><td><code>GET /products</code></td>
+      <td>401</td><td>401</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT11">CT11</a></td><td><code>GET /products/{id}</code></td>
+      <td>200</td><td>200</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT12">CT12</a></td><td><code>GET /products/{id}</code></td>
+      <td>400</td><td>400</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT13">CT13</a></td><td><code>GET /products/{id}</code></td>
+      <td>401</td><td>401</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT14">CT14</a></td><td><code>GET /products/{id}</code></td>
+      <td>404</td><td>404</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT15">CT15</a></td><td><code>GET /purchases</code></td>
+      <td>200</td><td>200</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT16">CT16</a></td><td><code>GET /purchases</code></td>
+      <td>401</td><td>401</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT17">CT17</a></td><td><code>POST /purchases</code></td>
+      <td>201</td><td>201</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT18">CT18</a></td><td><code>POST /purchases</code></td>
+      <td>400</td><td>400</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT19">CT19</a></td><td><code>POST /purchases</code></td>
+      <td>401</td><td>401</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT20">CT20</a></td><td><code>POST /purchases</code></td>
+      <td>404</td><td>404</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT21">CT21</a></td><td><code>POST /purchases</code></td>
+      <td>409</td><td>409</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT22">CT22</a></td><td><code>GET /purchases/{id}</code></td>
+      <td>200</td><td>200</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT23">CT23</a></td><td><code>GET /purchases/{id}</code></td>
+      <td>400</td><td>400</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT24">CT24</a></td><td><code>GET /purchases/{id}</code></td>
+      <td>401</td><td>401</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr><tr data-res="conforme">
+      <td><a href="#CT25">CT25</a></td><td><code>GET /purchases/{id}</code></td>
+      <td>404</td><td>404</td>
+      <td><span class="status pass">conforme</span></td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div>
+</section>
+<section>
+  <h2>Testes</h2>
+  <div class="filtros" role="group" aria-label="Filtrar por resultado">
+    <button aria-pressed="true" data-f="">Todos</button>
+    <button aria-pressed="false" data-f="conforme">Conforme</button>
+    <button aria-pressed="false" data-f="não conforme">Não conforme</button>
+    <button aria-pressed="false" data-f="não verificado">Não verificado</button>
+    <button aria-pressed="false" data-f="não executado">Não executado</button>
+  </div>
+  <details class="caso" id="CT01" data-res="conforme" >
+  <summary>
+    <span class="id">CT01</span>
+    <code class="op">GET /health</code>
+    <span class="st">esperado <b>200</b> · recebido <b>200</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">API saudável · <span>Chamada simples ao healthcheck</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/health</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;status&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;ok&quot;,
+        &quot;unhealthy&quot;
+      ],
+      &quot;example&quot;: &quot;ok&quot;
+    },
+    &quot;timestamp&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    },
+    &quot;uptimeSeconds&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;example&quot;: 42
+    },
+    &quot;memory&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;rssMb&quot;: {
+          &quot;type&quot;: &quot;integer&quot;,
+          &quot;example&quot;: 60
+        },
+        &quot;heapUsedMb&quot;: {
+          &quot;type&quot;: &quot;integer&quot;,
+          &quot;example&quot;: 15
+        }
+      }
+    },
+    &quot;checks&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;database&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;status&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;ok&quot;,
+                &quot;unhealthy&quot;
+              ],
+              &quot;example&quot;: &quot;ok&quot;
+            }
+          }
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 8 ms</small></h4><pre>{
+  &quot;status&quot;: &quot;ok&quot;,
+  &quot;timestamp&quot;: &quot;2026-12-04T02:18:58.010Z&quot;,
+  &quot;uptimeSeconds&quot;: 10132,
+  &quot;memory&quot;: {
+    &quot;rssMb&quot;: 21,
+    &quot;heapUsedMb&quot;: 11
+  },
+  &quot;checks&quot;: {
+    &quot;database&quot;: {
+      &quot;status&quot;: &quot;ok&quot;
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT02" data-res="não executado" open>
+  <summary>
+    <span class="id">CT02</span>
+    <code class="op">GET /health</code>
+    <span class="st">esperado <b>503</b></span>
+    <span class="status na">não executado</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Dependência indisponível</p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>(não executado: Exigiria derrubar o banco de dados da API (alterar a aplicação); não há como provocar por requisição de forma controlada)</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;status&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;ok&quot;,
+        &quot;unhealthy&quot;
+      ],
+      &quot;example&quot;: &quot;ok&quot;
+    },
+    &quot;timestamp&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    },
+    &quot;uptimeSeconds&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;example&quot;: 42
+    },
+    &quot;memory&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;rssMb&quot;: {
+          &quot;type&quot;: &quot;integer&quot;,
+          &quot;example&quot;: 60
+        },
+        &quot;heapUsedMb&quot;: {
+          &quot;type&quot;: &quot;integer&quot;,
+          &quot;example&quot;: 15
+        }
+      }
+    },
+    &quot;checks&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;database&quot;: {
+          &quot;type&quot;: &quot;object&quot;,
+          &quot;properties&quot;: {
+            &quot;status&quot;: {
+              &quot;type&quot;: &quot;string&quot;,
+              &quot;enum&quot;: [
+                &quot;ok&quot;,
+                &quot;unhealthy&quot;
+              ],
+              &quot;example&quot;: &quot;ok&quot;
+            }
+          }
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta</h4><pre>(nenhuma resposta: requisição não executada)</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT03" data-res="conforme" >
+  <summary>
+    <span class="id">CT03</span>
+    <code class="op">POST /auth/register</code>
+    <span class="st">esperado <b>201</b> · recebido <b>201</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Cadastro válido · <span>Dados válidos com e-mail único</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  &quot;name&quot;: &quot;Carla Teste&quot;,
+  &quot;email&quot;: &quot;carla17963507380180@teste.com&quot;,
+  &quot;password&quot;: &quot;Senha@123&quot;
+}</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;example&quot;: 1
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;example&quot;: &quot;Maria da Silva&quot;
+    },
+    &quot;email&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;example&quot;: &quot;usuario@exemplo.com&quot;
+    },
+    &quot;createdAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 97 ms</small></h4><pre>{
+  &quot;id&quot;: 5,
+  &quot;name&quot;: &quot;Carla Teste&quot;,
+  &quot;email&quot;: &quot;carla17963507380180@teste.com&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-04T02:18:58.114Z&quot;
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT04" data-res="conforme" >
+  <summary>
+    <span class="id">CT04</span>
+    <code class="op">POST /auth/register</code>
+    <span class="st">esperado <b>400</b> · recebido <b>400</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">E-mail inválido · <span>E-mail fora do formato</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  &quot;name&quot;: &quot;Carla Teste&quot;,
+  &quot;email&quot;: &quot;email-invalido&quot;,
+  &quot;password&quot;: &quot;Senha@123&quot;
+}</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 2 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;VALIDATION_ERROR&quot;,
+    &quot;message&quot;: &quot;Dados inválidos&quot;,
+    &quot;details&quot;: [
+      {
+        &quot;field&quot;: &quot;email&quot;,
+        &quot;message&quot;: &quot;E-mail inválido&quot;
+      }
+    ],
+    &quot;requestId&quot;: &quot;31f8537e-b139-4831-827a-5ace0b75e68e&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT05" data-res="conforme" >
+  <summary>
+    <span class="id">CT05</span>
+    <code class="op">POST /auth/register</code>
+    <span class="st">esperado <b>409</b> · recebido <b>409</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">E-mail já cadastrado · <span>E-mail de usuário existente no README</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+  &quot;name&quot;: &quot;Ana Souza&quot;,
+  &quot;email&quot;: &quot;ana@teste.com&quot;,
+  &quot;password&quot;: &quot;Senha@123&quot;
+}</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 4 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;EMAIL_ALREADY_EXISTS&quot;,
+    &quot;message&quot;: &quot;E-mail já cadastrado&quot;,
+    &quot;requestId&quot;: &quot;3a2809cf-5103-4b7e-9e0d-ac4247712d93&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT06" data-res="conforme" >
+  <summary>
+    <span class="id">CT06</span>
+    <code class="op">POST /auth/login</code>
+    <span class="st">esperado <b>200</b> · recebido <b>200</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Login válido · <span>Credenciais de usuário existente</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  &quot;email&quot;: &quot;ana@teste.com&quot;,
+  &quot;password&quot;: &quot;Senha@123&quot;
+}</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;token&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;description&quot;: &quot;JWT a ser enviado no header Authorization&quot;,
+      &quot;example&quot;: &quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...&quot;
+    },
+    &quot;tokenType&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;example&quot;: &quot;Bearer&quot;
+    },
+    &quot;expiresIn&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;description&quot;: &quot;Validade do token&quot;,
+      &quot;example&quot;: &quot;1h&quot;
+    },
+    &quot;user&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;id&quot;: {
+          &quot;type&quot;: &quot;integer&quot;,
+          &quot;example&quot;: 1
+        },
+        &quot;name&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Maria da Silva&quot;
+        },
+        &quot;email&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;usuario@exemplo.com&quot;
+        },
+        &quot;createdAt&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;date-time&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 81 ms</small></h4><pre>{
+  &quot;token&quot;: &quot;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFuYUB0ZXN0ZS5jb20iLCJpYXQiOjE3OTYzNTA3MzgsImV4cCI6MTc5NjM1NDMzOCwic3ViIjoiMSJ9.86TJ8ZUkJc2cBCsty9pxw_4275H5K-tBTnBBTzzDDGI&quot;,
+  &quot;tokenType&quot;: &quot;Bearer&quot;,
+  &quot;expiresIn&quot;: &quot;1h&quot;,
+  &quot;user&quot;: {
+    &quot;id&quot;: 1,
+    &quot;name&quot;: &quot;Ana Souza&quot;,
+    &quot;email&quot;: &quot;ana@teste.com&quot;,
+    &quot;createdAt&quot;: &quot;2026-12-03T23:30:06.164Z&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT07" data-res="conforme" >
+  <summary>
+    <span class="id">CT07</span>
+    <code class="op">POST /auth/login</code>
+    <span class="st">esperado <b>400</b> · recebido <b>400</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Login sem password · <span>Campo obrigatório ausente</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  &quot;email&quot;: &quot;ana@teste.com&quot;
+}</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 2 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;VALIDATION_ERROR&quot;,
+    &quot;message&quot;: &quot;Dados inválidos&quot;,
+    &quot;details&quot;: [
+      {
+        &quot;field&quot;: &quot;password&quot;,
+        &quot;message&quot;: &quot;Obrigatório&quot;
+      }
+    ],
+    &quot;requestId&quot;: &quot;65db5137-f11f-40b1-ac8b-dbefb1ac6fa0&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT08" data-res="conforme" >
+  <summary>
+    <span class="id">CT08</span>
+    <code class="op">POST /auth/login</code>
+    <span class="st">esperado <b>401</b> · recebido <b>401</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Senha incorreta · <span>Senha diferente da cadastrada</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  &quot;email&quot;: &quot;ana@teste.com&quot;,
+  &quot;password&quot;: &quot;SenhaErrada@1&quot;
+}</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 70 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;INVALID_CREDENTIALS&quot;,
+    &quot;message&quot;: &quot;E-mail ou senha inválidos&quot;,
+    &quot;requestId&quot;: &quot;7ec6f351-351d-49ec-af41-1e6d509d7f40&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT09" data-res="conforme" >
+  <summary>
+    <span class="id">CT09</span>
+    <code class="op">GET /products</code>
+    <span class="st">esperado <b>200</b> · recebido <b>200</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Lista de produtos · <span>Token válido</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/products
+Authorization: Bearer eyJhbGciOiJIUzI1N…</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;total&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;example&quot;: 10
+    },
+    &quot;data&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;example&quot;: 1
+          },
+          &quot;name&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;example&quot;: &quot;Produto de exemplo&quot;
+          },
+          &quot;description&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;example&quot;: &quot;Descrição do produto&quot;
+          },
+          &quot;price&quot;: {
+            &quot;type&quot;: &quot;number&quot;,
+            &quot;format&quot;: &quot;double&quot;,
+            &quot;description&quot;: &quot;Preço unitário em reais (BRL)&quot;,
+            &quot;example&quot;: 27.9
+          },
+          &quot;stock&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;description&quot;: &quot;Unidades disponíveis&quot;,
+            &quot;example&quot;: 48
+          }
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 3 ms</small></h4><pre>{
+  &quot;total&quot;: 10,
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;name&quot;: &quot;Arroz Branco 5kg&quot;,
+      &quot;description&quot;: &quot;Arroz agulhinha tipo 1&quot;,
+      &quot;price&quot;: 27.9,
+      &quot;stock&quot;: 44
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;name&quot;: &quot;Feijão Carioca 1kg&quot;,
+      &quot;description&quot;: &quot;Feijão carioca tipo 1&quot;,
+      &quot;price&quot;: 8.49,
+      &quot;stock&quot;: 77
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;name&quot;: &quot;Macarrão Espaguete 500g&quot;,
+      &quot;description&quot;: &quot;Massa de sêmola&quot;,
+      &quot;price&quot;: 4.99,
+      &quot;stock&quot;: 120
+    },
+    {
+      &quot;id&quot;: 4,
+      &quot;name&quot;: &quot;Leite Integral 1L&quot;,
+      &quot;description&quot;: &quot;Leite UHT integral&quot;,
+      &quot;price&quot;: 5.79,
+      &quot;stock&quot;: 82
+    },
+    {
+      &quot;id&quot;: 5,
+      &quot;name&quot;: &quot;Café Torrado 500g&quot;,
+      &quot;description&quot;: &quot;Café torrado e moído&quot;,
+      &quot;price&quot;: 18.9,
+      &quot;stock&quot;: 4
+    },
+    {
+      &quot;id&quot;: 6,
+      &quot;name&quot;: &quot;Açúcar Refinado 1kg&quot;,
+      &quot;description&quot;: &quot;Açúcar refinado&quot;,
+      &quot;price&quot;: 4.69,
+      &quot;stock&quot;: 68
+    },
+    {
+      &quot;id&quot;: 7,
+      &quot;name&quot;: &quot;Óleo de Soja 900ml&quot;,
+      &quot;description&quot;: &quot;Óleo de soja refinado&quot;,
+      &quot;price&quot;: 7.59,
+      &quot;stock&quot;: 60
+    },
+    {
+      &quot;id&quot;: 8,
+      &quot;name&quot;: &quot;Sabão em Pó 1kg&quot;,
+      &quot;description&quot;: &quot;Sabão em pó para roupas&quot;,
+      &quot;price&quot;: 14.9,
+      &quot;stock&quot;: 39
+    },
+    {
+      &quot;id&quot;: 9,
+      &quot;name&quot;: &quot;Papel Higiênico 12 rolos&quot;,
+      &quot;description&quot;: &quot;Folha dupla neutra&quot;,
+      &quot;price&quot;: 21.5,
+      &quot;stock&quot;: 28
+    },
+    {
+      &quot;id&quot;: 10,
+      &quot;name&quot;: &quot;Detergente Líquido 500ml&quot;,
+      &quot;description&quot;: &quot;Detergente neutro (sem estoque, para testes)&quot;,
+      &quot;price&quot;: 2.49,
+      &quot;stock&quot;: 0
+    }
+  ]
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT10" data-res="conforme" >
+  <summary>
+    <span class="id">CT10</span>
+    <code class="op">GET /products</code>
+    <span class="st">esperado <b>401</b> · recebido <b>401</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Sem token · <span>Requisição sem Authorization</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/products</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 2 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;TOKEN_MISSING&quot;,
+    &quot;message&quot;: &quot;Token não informado&quot;,
+    &quot;requestId&quot;: &quot;9e985291-fbfe-4ae2-8b15-87b7dbd61441&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT11" data-res="conforme" >
+  <summary>
+    <span class="id">CT11</span>
+    <code class="op">GET /products/{id}</code>
+    <span class="st">esperado <b>200</b> · recebido <b>200</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Produto existente · <span>ID 1 existe no README</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/products/1
+Authorization: Bearer eyJhbGciOiJIUzI1N…</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;example&quot;: 1
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;example&quot;: &quot;Produto de exemplo&quot;
+    },
+    &quot;description&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;example&quot;: &quot;Descrição do produto&quot;
+    },
+    &quot;price&quot;: {
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;format&quot;: &quot;double&quot;,
+      &quot;description&quot;: &quot;Preço unitário em reais (BRL)&quot;,
+      &quot;example&quot;: 27.9
+    },
+    &quot;stock&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;description&quot;: &quot;Unidades disponíveis&quot;,
+      &quot;example&quot;: 48
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 3 ms</small></h4><pre>{
+  &quot;id&quot;: 1,
+  &quot;name&quot;: &quot;Arroz Branco 5kg&quot;,
+  &quot;description&quot;: &quot;Arroz agulhinha tipo 1&quot;,
+  &quot;price&quot;: 27.9,
+  &quot;stock&quot;: 44
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT12" data-res="conforme" >
+  <summary>
+    <span class="id">CT12</span>
+    <code class="op">GET /products/{id}</code>
+    <span class="st">esperado <b>400</b> · recebido <b>400</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Id inválido · <span>Id não numérico</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/products/abc
+Authorization: Bearer eyJhbGciOiJIUzI1N…</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 3 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;VALIDATION_ERROR&quot;,
+    &quot;message&quot;: &quot;Dados inválidos&quot;,
+    &quot;details&quot;: [
+      {
+        &quot;field&quot;: &quot;id&quot;,
+        &quot;message&quot;: &quot;Deve ser um inteiro positivo&quot;
+      }
+    ],
+    &quot;requestId&quot;: &quot;d5332fdc-497d-483c-98e8-006b18d9972b&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT13" data-res="conforme" >
+  <summary>
+    <span class="id">CT13</span>
+    <code class="op">GET /products/{id}</code>
+    <span class="st">esperado <b>401</b> · recebido <b>401</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Sem token · <span>Requisição sem Authorization</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/products/1</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 2 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;TOKEN_MISSING&quot;,
+    &quot;message&quot;: &quot;Token não informado&quot;,
+    &quot;requestId&quot;: &quot;e78f00c9-8481-49d3-bce0-cf825b9a41a0&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT14" data-res="conforme" >
+  <summary>
+    <span class="id">CT14</span>
+    <code class="op">GET /products/{id}</code>
+    <span class="st">esperado <b>404</b> · recebido <b>404</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Produto inexistente · <span>ID fora do intervalo existente</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/products/999999
+Authorization: Bearer eyJhbGciOiJIUzI1N…</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 5 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;PRODUCT_NOT_FOUND&quot;,
+    &quot;message&quot;: &quot;Produto não encontrado&quot;,
+    &quot;requestId&quot;: &quot;730c1bf3-0bda-41dc-9278-315b17c44bd1&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT15" data-res="conforme" >
+  <summary>
+    <span class="id">CT15</span>
+    <code class="op">GET /purchases</code>
+    <span class="st">esperado <b>200</b> · recebido <b>200</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Lista de compras da Ana · <span>Token válido</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/purchases
+Authorization: Bearer eyJhbGciOiJIUzI1N…</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;total&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;example&quot;: 2
+    },
+    &quot;data&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;id&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;example&quot;: 1
+          },
+          &quot;userId&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;example&quot;: 1
+          },
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;array&quot;,
+            &quot;items&quot;: {
+              &quot;type&quot;: &quot;object&quot;,
+              &quot;properties&quot;: {
+                &quot;productId&quot;: {
+                  &quot;type&quot;: &quot;integer&quot;,
+                  &quot;example&quot;: 1
+                },
+                &quot;name&quot;: {
+                  &quot;type&quot;: &quot;string&quot;,
+                  &quot;example&quot;: &quot;Produto de exemplo&quot;
+                },
+                &quot;unitPrice&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;example&quot;: 27.9
+                },
+                &quot;quantity&quot;: {
+                  &quot;type&quot;: &quot;integer&quot;,
+                  &quot;example&quot;: 2
+                },
+                &quot;subtotal&quot;: {
+                  &quot;type&quot;: &quot;number&quot;,
+                  &quot;example&quot;: 55.8
+                }
+              }
+            }
+          },
+          &quot;total&quot;: {
+            &quot;type&quot;: &quot;number&quot;,
+            &quot;example&quot;: 90.54
+          },
+          &quot;status&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [
+              &quot;COMPLETED&quot;
+            ],
+            &quot;example&quot;: &quot;COMPLETED&quot;
+          },
+          &quot;createdAt&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;format&quot;: &quot;date-time&quot;
+          }
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 3 ms</small></h4><pre>{
+  &quot;total&quot;: 4,
+  &quot;data&quot;: [
+    {
+      &quot;id&quot;: 5,
+      &quot;userId&quot;: 1,
+      &quot;items&quot;: [
+        {
+          &quot;productId&quot;: 1,
+          &quot;name&quot;: &quot;Arroz Branco 5kg&quot;,
+          &quot;unitPrice&quot;: 27.9,
+          &quot;quantity&quot;: 2,
+          &quot;subtotal&quot;: 55.8
+        },
+        {
+          &quot;productId&quot;: 4,
+          &quot;name&quot;: &quot;Leite Integral 1L&quot;,
+          &quot;unitPrice&quot;: 5.79,
+          &quot;quantity&quot;: 6,
+          &quot;subtotal&quot;: 34.74
+        }
+      ],
+      &quot;total&quot;: 90.54,
+      &quot;status&quot;: &quot;COMPLETED&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-04T02:12:23.772Z&quot;
+    },
+    {
+      &quot;id&quot;: 4,
+      &quot;userId&quot;: 1,
+      &quot;items&quot;: [
+        {
+          &quot;productId&quot;: 1,
+          &quot;name&quot;: &quot;Arroz Branco 5kg&quot;,
+          &quot;unitPrice&quot;: 27.9,
+          &quot;quantity&quot;: 2,
+          &quot;subtotal&quot;: 55.8
+        },
+        {
+          &quot;productId&quot;: 4,
+          &quot;name&quot;: &quot;Leite Integral 1L&quot;,
+          &quot;unitPrice&quot;: 5.79,
+          &quot;quantity&quot;: 6,
+          &quot;subtotal&quot;: 34.74
+        }
+      ],
+      &quot;total&quot;: 90.54,
+      &quot;status&quot;: &quot;COMPLETED&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-03T23:30:29.320Z&quot;
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;userId&quot;: 1,
+      &quot;items&quot;: [
+        {
+          &quot;productId&quot;: 5,
+          &quot;name&quot;: &quot;Café Torrado 500g&quot;,
+          &quot;unitPrice&quot;: 18.9,
+          &quot;quantity&quot;: 1,
+          &quot;subtotal&quot;: 18.9
+        },
+        {
+          &quot;productId&quot;: 6,
+          &quot;name&quot;: &quot;Açúcar Refinado 1kg&quot;,
+          &quot;unitPrice&quot;: 4.69,
+          &quot;quantity&quot;: 2,
+          &quot;subtotal&quot;: 9.38
+        }
+      ],
+      &quot;total&quot;: 28.28,
+      &quot;status&quot;: &quot;COMPLETED&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-03T23:30:06.233Z&quot;
+    },
+    {
+      &quot;id&quot;: 1,
+      &quot;userId&quot;: 1,
+      &quot;items&quot;: [
+        {
+          &quot;productId&quot;: 1,
+          &quot;name&quot;: &quot;Arroz Branco 5kg&quot;,
+          &quot;unitPrice&quot;: 27.9,
+          &quot;quantity&quot;: 2,
+          &quot;subtotal&quot;: 55.8
+        },
+        {
+          &quot;productId&quot;: 2,
+          &quot;name&quot;: &quot;Feijão Carioca 1kg&quot;,
+          &quot;unitPrice&quot;: 8.49,
+          &quot;quantity&quot;: 3,
+          &quot;subtotal&quot;: 25.47
+        },
+        {
+          &quot;productId&quot;: 4,
+          &quot;name&quot;: &quot;Leite Integral 1L&quot;,
+          &quot;unitPrice&quot;: 5.79,
+          &quot;quantity&quot;: 6,
+          &quot;subtotal&quot;: 34.74
+        }
+      ],
+      &quot;total&quot;: 116.01,
+      &quot;status&quot;: &quot;COMPLETED&quot;,
+      &quot;createdAt&quot;: &quot;2026-12-03T23:30:06.233Z&quot;
+    }
+  ]
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT16" data-res="conforme" >
+  <summary>
+    <span class="id">CT16</span>
+    <code class="op">GET /purchases</code>
+    <span class="st">esperado <b>401</b> · recebido <b>401</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Sem token · <span>Requisição sem Authorization</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/purchases</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 3 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;TOKEN_MISSING&quot;,
+    &quot;message&quot;: &quot;Token não informado&quot;,
+    &quot;requestId&quot;: &quot;15d35ec5-7bd6-49ab-9fcd-a62bee539e36&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT17" data-res="conforme" >
+  <summary>
+    <span class="id">CT17</span>
+    <code class="op">POST /purchases</code>
+    <span class="st">esperado <b>201</b> · recebido <b>201</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Compra válida · <span>Produtos 1 e 4 com estoque</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>POST http://localhost:3000/purchases
+Authorization: Bearer eyJhbGciOiJIUzI1N…
+Content-Type: application/json
+
+{
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: 1,
+      &quot;quantity&quot;: 2
+    },
+    {
+      &quot;productId&quot;: 4,
+      &quot;quantity&quot;: 6
+    }
+  ]
+}</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;example&quot;: 1
+    },
+    &quot;userId&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;example&quot;: 1
+    },
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;productId&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;example&quot;: 1
+          },
+          &quot;name&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;example&quot;: &quot;Produto de exemplo&quot;
+          },
+          &quot;unitPrice&quot;: {
+            &quot;type&quot;: &quot;number&quot;,
+            &quot;example&quot;: 27.9
+          },
+          &quot;quantity&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;example&quot;: 2
+          },
+          &quot;subtotal&quot;: {
+            &quot;type&quot;: &quot;number&quot;,
+            &quot;example&quot;: 55.8
+          }
+        }
+      }
+    },
+    &quot;total&quot;: {
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;example&quot;: 90.54
+    },
+    &quot;status&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;COMPLETED&quot;
+      ],
+      &quot;example&quot;: &quot;COMPLETED&quot;
+    },
+    &quot;createdAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 5 ms</small></h4><pre>{
+  &quot;id&quot;: 6,
+  &quot;userId&quot;: 1,
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: 1,
+      &quot;name&quot;: &quot;Arroz Branco 5kg&quot;,
+      &quot;unitPrice&quot;: 27.9,
+      &quot;quantity&quot;: 2,
+      &quot;subtotal&quot;: 55.8
+    },
+    {
+      &quot;productId&quot;: 4,
+      &quot;name&quot;: &quot;Leite Integral 1L&quot;,
+      &quot;unitPrice&quot;: 5.79,
+      &quot;quantity&quot;: 6,
+      &quot;subtotal&quot;: 34.74
+    }
+  ],
+  &quot;total&quot;: 90.54,
+  &quot;status&quot;: &quot;COMPLETED&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-04T02:18:58.305Z&quot;
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT18" data-res="conforme" >
+  <summary>
+    <span class="id">CT18</span>
+    <code class="op">POST /purchases</code>
+    <span class="st">esperado <b>400</b> · recebido <b>400</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Lista de itens vazia · <span>items vazio viola minItems</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>POST http://localhost:3000/purchases
+Authorization: Bearer eyJhbGciOiJIUzI1N…
+Content-Type: application/json
+
+{
+  &quot;items&quot;: []
+}</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 4 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;VALIDATION_ERROR&quot;,
+    &quot;message&quot;: &quot;Dados inválidos&quot;,
+    &quot;details&quot;: [
+      {
+        &quot;field&quot;: &quot;items&quot;,
+        &quot;message&quot;: &quot;Informe ao menos um item&quot;
+      }
+    ],
+    &quot;requestId&quot;: &quot;06828d6a-58da-4c38-adf6-c6c7c8a2f46b&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT19" data-res="conforme" >
+  <summary>
+    <span class="id">CT19</span>
+    <code class="op">POST /purchases</code>
+    <span class="st">esperado <b>401</b> · recebido <b>401</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Sem token · <span>Requisição sem Authorization</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>POST http://localhost:3000/purchases
+Content-Type: application/json
+
+{
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: 1,
+      &quot;quantity&quot;: 1
+    }
+  ]
+}</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 3 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;TOKEN_MISSING&quot;,
+    &quot;message&quot;: &quot;Token não informado&quot;,
+    &quot;requestId&quot;: &quot;608dc9ca-e564-447f-bb4a-325994915aed&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT20" data-res="conforme" >
+  <summary>
+    <span class="id">CT20</span>
+    <code class="op">POST /purchases</code>
+    <span class="st">esperado <b>404</b> · recebido <b>404</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Produto inexistente · <span>productId fora do intervalo existente</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>POST http://localhost:3000/purchases
+Authorization: Bearer eyJhbGciOiJIUzI1N…
+Content-Type: application/json
+
+{
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: 999999,
+      &quot;quantity&quot;: 1
+    }
+  ]
+}</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 6 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;PRODUCT_NOT_FOUND&quot;,
+    &quot;message&quot;: &quot;Um ou mais produtos não existem&quot;,
+    &quot;details&quot;: [
+      {
+        &quot;field&quot;: &quot;productId&quot;,
+        &quot;productId&quot;: 999999,
+        &quot;message&quot;: &quot;Produto não encontrado&quot;
+      }
+    ],
+    &quot;requestId&quot;: &quot;68059e0b-22b9-4a03-97d0-e04471d387fc&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT21" data-res="conforme" >
+  <summary>
+    <span class="id">CT21</span>
+    <code class="op">POST /purchases</code>
+    <span class="st">esperado <b>409</b> · recebido <b>409</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Estoque insuficiente · <span>Produto 10 (Detergente) tem estoque 0</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>POST http://localhost:3000/purchases
+Authorization: Bearer eyJhbGciOiJIUzI1N…
+Content-Type: application/json
+
+{
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: 10,
+      &quot;quantity&quot;: 1
+    }
+  ]
+}</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 6 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;INSUFFICIENT_STOCK&quot;,
+    &quot;message&quot;: &quot;Estoque insuficiente para um ou mais produtos&quot;,
+    &quot;details&quot;: [
+      {
+        &quot;field&quot;: &quot;quantity&quot;,
+        &quot;productId&quot;: 10,
+        &quot;requested&quot;: 1,
+        &quot;available&quot;: 0,
+        &quot;message&quot;: &quot;Estoque insuficiente para \&quot;Detergente Líquido 500ml\&quot;&quot;
+      }
+    ],
+    &quot;requestId&quot;: &quot;e5b8bded-8de8-499f-8136-63e8d1944cfc&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT22" data-res="conforme" >
+  <summary>
+    <span class="id">CT22</span>
+    <code class="op">GET /purchases/{id}</code>
+    <span class="st">esperado <b>200</b> · recebido <b>200</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Compra da Ana · <span>Compra 1 pertence à Ana</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/purchases/1
+Authorization: Bearer eyJhbGciOiJIUzI1N…</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;example&quot;: 1
+    },
+    &quot;userId&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;example&quot;: 1
+    },
+    &quot;items&quot;: {
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+          &quot;productId&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;example&quot;: 1
+          },
+          &quot;name&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;example&quot;: &quot;Produto de exemplo&quot;
+          },
+          &quot;unitPrice&quot;: {
+            &quot;type&quot;: &quot;number&quot;,
+            &quot;example&quot;: 27.9
+          },
+          &quot;quantity&quot;: {
+            &quot;type&quot;: &quot;integer&quot;,
+            &quot;example&quot;: 2
+          },
+          &quot;subtotal&quot;: {
+            &quot;type&quot;: &quot;number&quot;,
+            &quot;example&quot;: 55.8
+          }
+        }
+      }
+    },
+    &quot;total&quot;: {
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;example&quot;: 90.54
+    },
+    &quot;status&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;COMPLETED&quot;
+      ],
+      &quot;example&quot;: &quot;COMPLETED&quot;
+    },
+    &quot;createdAt&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 4 ms</small></h4><pre>{
+  &quot;id&quot;: 1,
+  &quot;userId&quot;: 1,
+  &quot;items&quot;: [
+    {
+      &quot;productId&quot;: 1,
+      &quot;name&quot;: &quot;Arroz Branco 5kg&quot;,
+      &quot;unitPrice&quot;: 27.9,
+      &quot;quantity&quot;: 2,
+      &quot;subtotal&quot;: 55.8
+    },
+    {
+      &quot;productId&quot;: 2,
+      &quot;name&quot;: &quot;Feijão Carioca 1kg&quot;,
+      &quot;unitPrice&quot;: 8.49,
+      &quot;quantity&quot;: 3,
+      &quot;subtotal&quot;: 25.47
+    },
+    {
+      &quot;productId&quot;: 4,
+      &quot;name&quot;: &quot;Leite Integral 1L&quot;,
+      &quot;unitPrice&quot;: 5.79,
+      &quot;quantity&quot;: 6,
+      &quot;subtotal&quot;: 34.74
+    }
+  ],
+  &quot;total&quot;: 116.01,
+  &quot;status&quot;: &quot;COMPLETED&quot;,
+  &quot;createdAt&quot;: &quot;2026-12-03T23:30:06.233Z&quot;
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT23" data-res="conforme" >
+  <summary>
+    <span class="id">CT23</span>
+    <code class="op">GET /purchases/{id}</code>
+    <span class="st">esperado <b>400</b> · recebido <b>400</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Id inválido · <span>Id não numérico</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/purchases/abc
+Authorization: Bearer eyJhbGciOiJIUzI1N…</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 5 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;VALIDATION_ERROR&quot;,
+    &quot;message&quot;: &quot;Dados inválidos&quot;,
+    &quot;details&quot;: [
+      {
+        &quot;field&quot;: &quot;id&quot;,
+        &quot;message&quot;: &quot;Deve ser um inteiro positivo&quot;
+      }
+    ],
+    &quot;requestId&quot;: &quot;e4d52669-9ce6-4f58-950f-3a94fce950b9&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT24" data-res="conforme" >
+  <summary>
+    <span class="id">CT24</span>
+    <code class="op">GET /purchases/{id}</code>
+    <span class="st">esperado <b>401</b> · recebido <b>401</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Sem token · <span>Requisição sem Authorization</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/purchases/1</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 3 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;TOKEN_MISSING&quot;,
+    &quot;message&quot;: &quot;Token não informado&quot;,
+    &quot;requestId&quot;: &quot;d3400958-af39-4c5d-b138-455922df3bd9&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+<details class="caso" id="CT25" data-res="conforme" >
+  <summary>
+    <span class="id">CT25</span>
+    <code class="op">GET /purchases/{id}</code>
+    <span class="st">esperado <b>404</b> · recebido <b>404</b></span>
+    <span class="status pass">conforme</span>
+  </summary>
+  <div class="corpo">
+    <p class="desc">Compra de outro usuário · <span>Compra 3 pertence ao Bruno</span></p>
+    <div class="bloco"><h4><i>1</i> Requisição enviada</h4><pre>GET http://localhost:3000/purchases/3
+Authorization: Bearer eyJhbGciOiJIUzI1N…</pre></div>
+    <div class="bloco"><h4><i>2</i> JSON Schema esperado</h4><pre>{
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;properties&quot;: {
+    &quot;error&quot;: {
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;properties&quot;: {
+        &quot;code&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;VALIDATION_ERROR&quot;
+        },
+        &quot;message&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;example&quot;: &quot;Dados inválidos&quot;
+        },
+        &quot;details&quot;: {
+          &quot;type&quot;: &quot;array&quot;,
+          &quot;description&quot;: &quot;Detalhes adicionais (campos inválidos, itens sem estoque etc.)&quot;,
+          &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;additionalProperties&quot;: true
+          }
+        },
+        &quot;requestId&quot;: {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;description&quot;: &quot;Use para localizar o evento nos logs&quot;,
+          &quot;example&quot;: &quot;b0f5f3a4-6c1e-4c47-9a77-1f6a0f0d2c11&quot;
+        }
+      }
+    }
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>3</i> JSON recebido no corpo da resposta <small>application/json; charset=utf-8 · 4 ms</small></h4><pre>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;PURCHASE_NOT_FOUND&quot;,
+    &quot;message&quot;: &quot;Compra não encontrada&quot;,
+    &quot;requestId&quot;: &quot;63c9804d-29a6-410e-bb93-c1e021f3bc18&quot;
+  }
+}</pre></div>
+    <div class="bloco"><h4><i>4</i> Possíveis erros identificados</h4><p class="ok">Nenhum erro identificado.</p></div>
+  </div>
+</details>
+</section>
+<section><h2>Requisições de preparação</h2>
+  <p class="muted">Executadas só para obter dados usados pelos testes (ex.: token). Não são verificações de schema.</p>
+  <div class="table-box"><table><thead><tr><th>ID</th><th>Requisição</th><th>Status</th><th>Observação</th></tr></thead><tbody>
+  <tr><td>PREP01</td><td><code>POST http://localhost:3000/auth/login</code></td><td>200</td><td>Login da Ana para obter token</td></tr>
+  </tbody></table></div></section>
+</div>
+<script>
+document.querySelectorAll('.filtros button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.filtros button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  const f = b.dataset.f;
+  document.querySelectorAll('.caso').forEach((c) => { c.hidden = !!f && c.dataset.res !== f; });
+}));
+</script>
+</body>
+</html>

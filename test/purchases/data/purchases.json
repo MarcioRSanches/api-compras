@@ -1,0 +1,14 @@
+{
+  "create": {
+    "valid": { "items": [{ "productId": 1, "quantity": 2 }, { "productId": 4, "quantity": 6 }] },
+    "emptyItems": { "items": [] },
+    "nonexistentProduct": { "items": [{ "productId": 9999, "quantity": 1 }] },
+    "outOfStock": { "items": [{ "productId": 10, "quantity": 1 }] },
+    "noToken": { "items": [{ "productId": 1, "quantity": 1 }] }
+  },
+  "detail": {
+    "ownPurchaseId": 1,
+    "invalidId": "abc",
+    "otherUserPurchaseId": 3
+  }
+}
