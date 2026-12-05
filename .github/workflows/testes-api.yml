@@ -1,0 +1,66 @@
+name: Testes da API
+
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  testes:
+    name: Testes automatizados
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      PORT: 3000
+      BASE_URL: http://localhost:3000
+      SWAGGER_PATH: src/docs/swagger.json
+      REQUEST_TIMEOUT_MS: 10000
+      # Usuário criado pelo seed da API (dados de teste públicos, veja o README)
+      USER_EMAIL: ana@teste.com
+      USER_PASSWORD: Senha@123
+
+    steps:
+      - name: 1) Clonar o projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 2) Instalar dependências
+        run: npm ci
+
+      - name: 3) Iniciar a API
+        run: nohup npm start > api.log 2>&1 &
+
+      - name: 4) Aguardar a API ficar de pé (consulta /health a cada 1s)
+        run: |
+          for i in $(seq 1 30); do
+            if curl --silent --fail "$BASE_URL/health" > /dev/null; then
+              echo "API de pé após $i tentativa(s)"
+              exit 0
+            fi
+            echo "Tentativa $i/30: API ainda não respondeu, aguardando 1s..."
+            sleep 1
+          done
+          echo "::error::A API não ficou de pé em 30 segundos"
+          cat api.log
+          exit 1
+
+      - name: 5) Executar os testes
+        run: npm test
+
+      - name: Exibir log da API (em caso de falha)
+        if: failure()
+        run: cat api.log
+
+      - name: Publicar relatório dos testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-testes-api
+          path: relatorios/mochawesome/
+          if-no-files-found: ignore
